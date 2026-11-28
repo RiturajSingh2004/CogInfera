@@ -2,11 +2,17 @@
 CogInfera — Hybrid Retrieval Pipeline (Dense + Sparse + Reranker)
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import config
-from ingestion.embedder import Embedder
 from retrieval.dense_search import DenseSearch
 from retrieval.sparse_search import SparseSearch
-from retrieval.reranker import Reranker
+
+if TYPE_CHECKING:
+    from ingestion.embedder import Embedder
+    from retrieval.reranker import Reranker
 
 
 class HybridRetriever:

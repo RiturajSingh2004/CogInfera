@@ -49,6 +49,9 @@ class OrchestratorAdapter:
         return {
             "loaded": loaded,
             "chunk_count": self.dense.index.ntotal if loaded else 0,
+            "llm_provider": self.llm.provider,
+            "llm_model": self.llm.model,
+            "gcp_enabled": config.GCP_ENABLED,
         }
 
     # ── Ingest ──────────────────────────────────────────────────────
@@ -72,10 +75,20 @@ class OrchestratorAdapter:
         hierarchy  = hbuilder.build(chunks)
         hbuilder.save(hierarchy)
 
+        gcs_synced = []
+        if config.GCP_ENABLED:
+            try:
+                from gcp.storage import GCSStorage
+
+                gcs_synced = GCSStorage().upload_index_artifacts()
+            except Exception as exc:
+                print(f"[CogInfera/GCS] Optional index upload skipped: {exc}")
+
         return {
-            "pages":   len(pages),
-            "chunks":  len(chunks),
-            "summary": hierarchy.get("global_summary", ""),
+            "pages":      len(pages),
+            "chunks":     len(chunks),
+            "summary":    hierarchy.get("global_summary", ""),
+            "gcs_synced": gcs_synced,
         }
 
     # ── Streaming Query ─────────────────────────────────────────────
@@ -150,6 +163,17 @@ class OrchestratorAdapter:
 
     # ── Internal ────────────────────────────────────────────────────
     def _try_load(self):
+        if (
+            config.GCP_ENABLED
+            and not (os.path.isfile(config.FAISS_INDEX_PATH) and os.path.isfile(config.CHUNKS_PATH))
+        ):
+            try:
+                from gcp.storage import GCSStorage
+
+                GCSStorage().download_index_artifacts()
+            except Exception as exc:
+                print(f"[CogInfera/GCS] Optional index download skipped: {exc}")
+
         if os.path.isfile(config.FAISS_INDEX_PATH) and os.path.isfile(config.CHUNKS_PATH):
             try:
                 self.dense.load()

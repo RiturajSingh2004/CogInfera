@@ -1,0 +1,61 @@
+name: CogInfera Scheduled Retrieval Evaluation
+
+on:
+  schedule:
+    # Run every Monday at 03:00 UTC to track Recall@10 and nDCG@10 over time
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Dataset to evaluate (smoke, scifact, nfcorpus)"
+        required: false
+        default: "smoke"
+      lightweight:
+        description: "Use lightweight deterministic embedder/reranker"
+        type: boolean
+        default: true
+      min_recall_at_10:
+        description: "Minimum hybrid_rerank Recall@10 regression gate"
+        required: false
+        default: "0.70"
+
+jobs:
+  scheduled-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install evaluation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy rank-bm25 faiss-cpu python-dotenv mlflow sentence-transformers
+
+      - name: Run retrieval ablation & log to MLflow
+        run: |
+          DATASET="${{ github.event.inputs.dataset || 'smoke' }}"
+          GATE="${{ github.event.inputs.min_recall_at_10 || '0.70' }}"
+          LIGHTWEIGHT_FLAG=""
+          if [ "${{ github.event.inputs.lightweight || 'true' }}" = "true" ]; then
+            LIGHTWEIGHT_FLAG="--lightweight"
+          fi
+          python -m evals.retrieval_ablation \
+            --dataset "$DATASET" \
+            $LIGHTWEIGHT_FLAG \
+            --log-mlflow \
+            --min-recall-at-10 "$GATE"
+
+      - name: Upload evaluation reports as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coginfera-eval-reports
+          path: |
+            evals/results/latest_eval.json
+            evals/results/history.jsonl
+            evals/results/*.md

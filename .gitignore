@@ -1,1 +1,15 @@
 .env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+mlruns/
+mlflow.db
+mlflow.db-journal
+evals/datasets/
+evals/results/*.png
+dist/
+build/
+*.egg-info/
