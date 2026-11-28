@@ -41,12 +41,15 @@ LLM_REASONING_ENABLED = _env_bool("LLM_REASONING_ENABLED", True)
 # ── Optional GCP Integration ────────────────────────────────────────
 GCP_ENABLED = _env_bool("GCP_ENABLED", False)
 GCP_USE_VERTEX_AI = _env_bool("GCP_USE_VERTEX_AI", False)
-GCP_ACCOUNT = os.getenv("GCP_ACCOUNT", "devstar3913@gcplab.me")
-GCP_PROJECT_ID = os.getenv("GCP_PROJECT_ID", "geminisprints26blr-3913")
-GCP_REGION = os.getenv("GCP_REGION", "us-central1")
-GCP_GCS_BUCKET = os.getenv("GCP_GCS_BUCKET", f"coginfera-{GCP_PROJECT_ID}")
-GCP_GCS_PREFIX = os.getenv("GCP_GCS_PREFIX", "coginfera")
-GCP_SECRET_NAME = os.getenv("GCP_SECRET_NAME", "coginfera-gemini-api-key")
+GCP_ACCOUNT = (os.getenv("GCP_ACCOUNT") or "").strip()
+GCP_PROJECT_ID = (os.getenv("GCP_PROJECT_ID") or "").strip()
+GCP_REGION = (os.getenv("GCP_REGION") or "us-central1").strip()
+GCP_GCS_BUCKET = (
+    os.getenv("GCP_GCS_BUCKET")
+    or (f"coginfera-{GCP_PROJECT_ID}" if GCP_PROJECT_ID else "")
+).strip()
+GCP_GCS_PREFIX = (os.getenv("GCP_GCS_PREFIX") or "coginfera").strip()
+GCP_SECRET_NAME = (os.getenv("GCP_SECRET_NAME") or "coginfera-gemini-api-key").strip()
 
 # ── Embedding ───────────────────────────────────────────────────────
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en")

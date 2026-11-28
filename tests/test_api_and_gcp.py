@@ -46,12 +46,12 @@ def test_gcs_storage_enabled_uploads_with_mock_client(tmp_path):
     mock_client.bucket.return_value = mock_bucket
 
     gcs = GCSStorage(
-        bucket_name="coginfera-geminisprints26blr-3913",
+        bucket_name="test-coginfera-bucket",
         prefix="coginfera",
-        project_id="geminisprints26blr-3913",
+        project_id="test-gcp-project",
         enabled=True,
         client=mock_client,
     )
     uploaded = gcs.upload_eval_artifacts({"latest": str(sample)})
-    assert uploaded == ["gs://coginfera-geminisprints26blr-3913/coginfera/evals/latest_eval.json"]
+    assert uploaded == ["gs://test-coginfera-bucket/coginfera/evals/latest_eval.json"]
     mock_blob.upload_from_filename.assert_called_once_with(str(sample))

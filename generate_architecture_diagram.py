@@ -398,13 +398,13 @@ def build_diagram():
     draw_box(
         ax, 14.32, 6.25, 2.86, 1.10,
         "Gemini API (Default)",
-        "Model: hydrogen\nSDK: google-genai (.env key)",
+        "Model: gemini-4-hydrogen\nSDK: google-genai (.env key)",
         color_key="amber",
     )
     draw_box(
         ax, 14.32, 4.98, 2.86, 0.90,
         "Vertex AI (Optional GCP)",
-        "GCP_USE_VERTEX_AI=true\ngeminisprints26blr-3913",
+        "GCP_USE_VERTEX_AI=true\nConfigured via .env",
         color_key="gcp",
         dashed=True,
         title_size=8.6,
@@ -464,7 +464,7 @@ def build_diagram():
     draw_box(
         ax, 11.85, 0.78, 5.30, 1.98,
         "Optional GCP (GCP_ENABLED=true)",
-        "Project: geminisprints26blr-3913  •  devstar3913@gcplab.me\n"
+        "Configured via .env (GCP_PROJECT_ID, GCP_GCS_BUCKET)\n"
         "Cloud Run API + Cloud Run Scheduled Eval Job\n"
         "GCS Bucket: persists FAISS index, chunks & eval reports\n"
         "Secret Manager: stores GEMINI_API_KEY securely",

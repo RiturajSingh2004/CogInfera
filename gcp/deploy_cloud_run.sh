@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # Optional GCP Cloud Run + Cloud Scheduler deployment for CogInfera v2.
-# Targets account devstar3913@gcplab.me and project geminisprints26blr-3913.
+# Reads GCP_PROJECT_ID (required) and GCP_ACCOUNT (optional) from environment.
 set -euo pipefail
 
-ACCOUNT="${GCP_ACCOUNT:-devstar3913@gcplab.me}"
-PROJECT_ID="${GCP_PROJECT_ID:-geminisprints26blr-3913}"
+ACCOUNT="${GCP_ACCOUNT:-}"
+PROJECT_ID="${GCP_PROJECT_ID:?Set GCP_PROJECT_ID in your environment before running deploy_cloud_run.sh}"
 REGION="${GCP_REGION:-us-central1}"
 SERVICE_NAME="${SERVICE_NAME:-coginfera-api}"
 EVAL_JOB_NAME="${EVAL_JOB_NAME:-coginfera-scheduled-eval}"
 BUCKET_NAME="${GCP_GCS_BUCKET:-coginfera-${PROJECT_ID}}"
 GEMINI_MODEL="${GEMINI_MODEL:-gemini-4-hydrogen}"
 
-gcloud config set account "${ACCOUNT}"
+if [[ -n "${ACCOUNT}" ]]; then
+  gcloud config set account "${ACCOUNT}"
+fi
 gcloud config set project "${PROJECT_ID}"
 
 gcloud services enable \

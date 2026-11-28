@@ -22,8 +22,7 @@ Upgraded according to **Project 12 (RAG Retrieval Ablation)** and **Project 14 (
    - **GitHub Actions CI/CD** (`.github/workflows/ci.yml` for lint, unit tests, and Recall@10 regression gate; `.github/workflows/scheduled-eval.yml` for weekly scheduled evaluation).
    - **FastAPI v2** (`/health`, `/ready`, `/metrics` Prometheus endpoint, `/eval/latest`, `/status`, `/ingest`, `/query/stream`) + `Dockerfile` + `docker-compose.yml` (API + Streamlit + MLflow UI).
 4. **Optional GCP Integration (`gcp/`):**
-   - Controlled cleanly via `GCP_ENABLED=true/false` (100% local when `false`).
-   - Pre-configured for account `devstar3913@gcplab.me` and project `geminisprints26blr-3913`:
+   - Controlled cleanly via `GCP_ENABLED=true/false` (100% local when `false`) and configured via `.env` (`GCP_ACCOUNT`, `GCP_PROJECT_ID`, `GCP_GCS_BUCKET`):
      - **GCS sync** (`gcp/storage.py`) for FAISS index, `chunks.json`, `hierarchy.json`, and evaluation reports.
      - **Secret Manager** (`gcp/secret_manager.py`) for `GEMINI_API_KEY`.
      - **Cloud Run + Cloud Run Jobs** deployment scripts (`gcp/deploy_cloud_run.ps1`, `gcp/deploy_cloud_run.sh`).

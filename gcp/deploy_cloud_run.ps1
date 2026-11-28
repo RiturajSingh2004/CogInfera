@@ -1,20 +1,20 @@
 <#
 .SYNOPSIS
     Optional GCP Cloud Run + Cloud Scheduler deployment for CogInfera v2.
-    Targets account devstar3913@gcplab.me and project geminisprints26blr-3913.
+    Reads GCP_ACCOUNT and GCP_PROJECT_ID from environment / parameters.
 
 .EXAMPLE
-    .\gcp\deploy_cloud_run.ps1 -GeminiApiKey "AIza..."
+    .\gcp\deploy_cloud_run.ps1 -ProjectId "my-gcp-project" -GeminiApiKey "AIza..."
     .\gcp\deploy_cloud_run.ps1 -DeployEvalJobOnly
 #>
 
 param(
-    [string]$Account = "devstar3913@gcplab.me",
-    [string]$ProjectId = "geminisprints26blr-3913",
-    [string]$Region = "us-central1",
+    [string]$Account = $env:GCP_ACCOUNT,
+    [string]$ProjectId = $env:GCP_PROJECT_ID,
+    [string]$Region = $(if ($env:GCP_REGION) { $env:GCP_REGION } else { "us-central1" }),
     [string]$ServiceName = "coginfera-api",
     [string]$EvalJobName = "coginfera-scheduled-eval",
-    [string]$BucketName = "coginfera-geminisprints26blr-3913",
+    [string]$BucketName = $env:GCP_GCS_BUCKET,
     [string]$GeminiModel = "gemini-4-hydrogen",
     [string]$GeminiApiKey = $env:GEMINI_API_KEY,
     [switch]$DeployEvalJobOnly
@@ -22,8 +22,17 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "==> Configuring gcloud account & project..." -ForegroundColor Cyan
-gcloud config set account $Account
+if (-not $ProjectId) {
+    throw "ProjectId is required. Pass -ProjectId or set GCP_PROJECT_ID in your environment/.env."
+}
+if (-not $BucketName) {
+    $BucketName = "coginfera-$ProjectId"
+}
+
+Write-Host "==> Configuring gcloud project..." -ForegroundColor Cyan
+if ($Account) {
+    gcloud config set account $Account
+}
 gcloud config set project $ProjectId
 
 Write-Host "==> Enabling required GCP APIs..." -ForegroundColor Cyan
