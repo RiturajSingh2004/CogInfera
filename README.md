@@ -85,12 +85,12 @@ CogInfera/
    pytest -v
    ```
 
-## Optional GCP Deployment (`geminisprints26blr-3913`)
+## Optional GCP Deployment 
 
 When ready to deploy to Cloud Run + GCS + Cloud Run scheduled evaluation job:
 
 ```powershell
-# PowerShell (uses devstar3913@gcplab.me and geminisprints26blr-3913 by default)
+# PowerShell 
 .\gcp\deploy_cloud_run.ps1 -GeminiApiKey $env:GEMINI_API_KEY
 ```
 
